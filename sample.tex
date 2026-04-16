@@ -1,0 +1,150 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\title{tex2movie Sample Presentation}
+\subtitle{Testing AI Voice Narration from Beamer Notes}
+\author{Ivan Cao-Berg}
+\institute{Pittsburgh Supercomputing Center \\ Carnegie Mellon University}
+\date{\today}
+
+\begin{document}
+
+% -----------------------------------------------------------------
+\begin{frame}
+  \titlepage
+  \note{Welcome to this sample presentation for tex2movie. This tool converts
+    LaTeX Beamer slides into a video where an AI voice reads the presenter
+    notes for each slide. Let's walk through what this tool can do.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{What is tex2movie?}
+  \begin{itemize}
+    \item Converts a Beamer \texttt{.tex} file to an MP4 video
+    \item An AI voice narrates the \texttt{{\textbackslash}note\{\}} content
+    \item Uses Microsoft Neural TTS via \texttt{edge-tts}
+    \item No API key required
+  \end{itemize}
+  \note{tex2movie takes your Beamer presentation and produces a fully narrated
+    video. It extracts the note commands from each frame, synthesizes speech
+    using Microsoft's free neural text-to-speech service, and assembles
+    everything into a single video file.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{How It Works}
+  \begin{enumerate}
+    \item Parse \texttt{{\textbackslash}note\{\}} commands from the \texttt{.tex} source
+    \item Compile the presentation to PDF in handout mode
+    \item Render each PDF page as a PNG image
+    \item Generate MP3 narration for each slide with notes
+    \item Assemble slide images and audio into a video
+  \end{enumerate}
+  \note{The pipeline has four main steps. First, the script reads your tex file
+    and pulls out the note text for every frame. Second, it compiles your
+    Beamer document in handout mode so that each frame becomes exactly one PDF
+    page, even if you use overlays. Third, those pages are converted to images.
+    Finally, the images and synthesized audio are stitched together with MoviePy.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Supported Output Formats}
+  \begin{table}
+    \centering
+    \begin{tabular}{ll}
+      \textbf{Extension} & \textbf{Codec} \\
+      \hline
+      \texttt{.mp4} / \texttt{.m4v} & H.264 + AAC \\
+      \texttt{.ogv} / \texttt{.oggv} & Theora + Vorbis \\
+      \texttt{.avi}                  & H.264 + MP3 \\
+      \texttt{.wmv}                  & WMV2 + WMA2 \\
+    \end{tabular}
+  \end{table}
+  \note{tex2movie supports several common video formats. The default is MP4
+    with H.264 video and AAC audio, which gives the widest compatibility
+    across devices and platforms. You can select a different format simply by
+    changing the extension of the output filename.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Choosing a Voice}
+  \begin{itemize}
+    \item Default: \texttt{en-US-ChristopherNeural}
+    \item List all voices with: \texttt{edge-tts --list-voices}
+    \item Override with: \texttt{--voice en-GB-RyanNeural}
+  \end{itemize}
+  \begin{block}{Popular Voices}
+    \small
+    \texttt{en-US-JennyNeural} \quad
+    \texttt{en-GB-SoniaNeural} \quad
+    \texttt{en-AU-NatashaNeural}
+  \end{block}
+  \note{You can choose from dozens of neural voices covering many languages and
+    accents. Run edge-tts dash dash list-voices in your terminal to browse the
+    full list. Pass your chosen voice name with the dash dash voice flag when
+    you run tex2movie.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Silent Slides}
+  Slides with \emph{no} \texttt{{\textbackslash}note\{\}} command are shown
+  silently for a configurable duration.
+
+  \bigskip
+  Default silence duration: \textbf{3.0 seconds}
+
+  \bigskip
+  Override with: \texttt{--silent 5}
+  % Intentionally no \note{} here — this slide will be silent in the video
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Metadata Embedding}
+  \begin{itemize}
+    \item \texttt{--author} — artist / author tag
+    \item \texttt{--group}  — album artist / publisher tag
+    \item \texttt{--center} — organization tag
+    \item \texttt{--copyright} — copyright tag
+  \end{itemize}
+  \note{tex2movie embeds rich metadata into the output video file. You can
+    set the author name, your group or department, your institution, and a
+    copyright string. These tags are stored inside the video file and are
+    readable by most media players and archiving tools.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Example Usage}
+  \begin{block}{Basic}
+    \texttt{python tex2movie.py talk.tex}
+  \end{block}
+  \begin{block}{Custom voice and output}
+    \texttt{python tex2movie.py talk.tex \textbackslash} \\
+    \quad \texttt{--voice en-GB-RyanNeural \textbackslash} \\
+    \quad \texttt{--output ~/Videos/talk.mp4}
+  \end{block}
+  \begin{block}{Override metadata}
+    \texttt{python tex2movie.py talk.tex \textbackslash} \\
+    \quad \texttt{--author "Jane Smith" --group "Research Lab"}
+  \end{block}
+  \note{Here are a few typical command lines. In the simplest case you just
+    pass the path to your tex file and tex2movie handles the rest. You can
+    combine any of the available flags to customize the voice, the output
+    location, and the embedded metadata.}
+\end{frame}
+
+% -----------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item Drop-in workflow: write your Beamer talk, add \texttt{{\textbackslash}note\{\}}, run tex2movie
+    \item No cloud account or API key needed
+    \item Produces a self-contained video ready for sharing
+  \end{itemize}
+  \note{That covers everything. The workflow is simple: write your presentation
+    as usual, add presenter notes with the note command, and run tex2movie.
+    The result is a fully narrated video you can share directly without any
+    additional editing. Thank you for watching.}
+\end{frame}
+
+\end{document}

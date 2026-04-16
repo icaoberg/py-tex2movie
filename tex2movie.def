@@ -1,0 +1,73 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+%labels
+    Author icaoberg
+    Group Biomedical Applications Group
+    Center Pittsburgh Supercomputing Center
+    Description LaTeX Beamer to video converter with AI voice narration
+
+%files
+    tex2movie.py /tmp/tex2movie.py
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+
+    # System packages
+    apt-get update && apt-get install -y \
+        python3 \
+        python3-pip \
+        texlive-full \
+        poppler-utils \
+        ffmpeg \
+        libavcodec-extra \
+        && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+    # Python packages
+    pip3 install --no-cache-dir \
+        elevenlabs \
+        "moviepy<2" \
+        pdf2image \
+        pillow
+
+    # Install the script
+    mkdir -p /opt/tex2movie
+    cp /tmp/tex2movie.py /opt/tex2movie/tex2movie.py
+    chmod +x /opt/tex2movie/tex2movie.py
+
+%environment
+    export PATH=/opt/tex2movie:$PATH
+    export LC_ALL=C.UTF-8
+    export LANG=C.UTF-8
+    # Set ELEVENLABS_API_KEY at runtime: singularity run --env ELEVENLABS_API_KEY=... tex2movie.sif ...
+
+%runscript
+    exec python3 /opt/tex2movie/tex2movie.py "$@"
+
+%help
+    LaTeX Beamer to Video Converter with AI voice narration.
+
+    Usage:
+        singularity run tex2movie.sif <presentation.tex> [options]
+
+    Options:
+        --voice VOICE_ID   ElevenLabs voice ID (default: nPczCjzI2devNBz1zQrb — Brian)
+                           Browse voices at https://elevenlabs.io/voice-library
+        --silent SECONDS   Duration for slides without notes (default: 3.0)
+        --output PATH      Output video path. Format is selected by file extension:
+                             .mp4 / .m4v   H.264 + AAC      (default)
+                             .ogv / .oggv  Theora + Vorbis
+                             .avi          H.264 + MP3
+                             .wmv          WMV2 + WMA2
+                           Defaults to the input filename with a .mp4 extension.
+        --author NAME      Author name for video metadata
+        --group NAME       Group name for video metadata
+        --center NAME      Center name for video metadata
+        --copyright TEXT   Copyright string for video metadata
+
+    Examples:
+        singularity run tex2movie.sif presentation.tex
+        singularity run tex2movie.sif presentation.tex --output ~/Videos/talk.mp4
+        singularity run tex2movie.sif presentation.tex --output talk.wmv
+        singularity run --env ELEVENLABS_API_KEY=your_key tex2movie.sif presentation.tex --voice JBFqnCBsd6RMkjVDRZzb --silent 5
+        singularity run tex2movie.sif presentation.tex --author "Jane Smith" --group "Research Lab"
