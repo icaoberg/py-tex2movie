@@ -1,6 +1,6 @@
 # tex2movie — LaTeX Beamer to Video Converter
 
-**Version 0.3**
+**Version 0.4**
 
 Converts a LaTeX Beamer presentation (`.tex`) to an MP4 video. An AI voice reads
 the presenter notes (`\note{...}`) for each slide. Slides without notes are
